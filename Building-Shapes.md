@@ -88,6 +88,15 @@ A ghetto illustration of the process:
 ![Building the core shape from the overall shape.](images/BuildCoreShape.jpg)
 
 # Deforming
+_Deforming_ a path is one of the ways that MonkeyCAM turns a 2D path into a 3D path suitable for machining.
+
+The simplest form of this is a constant adjustment to Z. The Z value of every point in a path is set to a constant value, such as a depth deep enough to cut thru a material on the table without marring the table too badly. This is rarely done to a path ahead of time, and is instead typically applied when actually emitting a G-Code file with `GCodeWriter::emitPath(Path& path, MCFixed depth)`.
+
+More complex deformation can be visualize as _draping_ a 2D path over a 3D surface. The Z values are set to various heights depending on the underlying surface. This is not done literally in MonkeyCAM as there are actually no true 3D surfaces necessary. Any 3D surface is assumed (and required) to be flat on one axis. A good example is the core: it is tapered end-to-end, but flat side-to-side. Thus, the deformation can be accomplished with a single path specifying the desired Z height rather than a true 3D surface. We call this "applying a profile".
+
+This is done with a `ProfiledPath`, and the constructor `ProfiledPath(const Path& path, const Path& profilePath)` which applies a height profile to `path` as described in `profilePath`. Both are 2D paths. The `profilePath` represents the height of the profile along the X axis by changing values in the Y axis. In essence, the height profile is drawn as if looking at it from the side. The X values of the `profilePath` must include every X value in `path`. The shape in `path` is deformed with the given profile, adding extra points where necessary to ensure that the Z values are correct everywhere. 
+
+This is used in a few places in MonkeyCAM, most notably to generate the G-Code program to apply the thickness profile to the top of the core. A full set of toolpaths are generated to move the cutter over the entirety of the core (successively smaller offsets of the overall shape), then the collection of toolpaths is deformed with a single thickness profile path. See `BoardShape::generateTopProfile()`.
 
 ***
 # Note for later
