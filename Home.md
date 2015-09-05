@@ -7,4 +7,5 @@ For users:
 
 For contributors:
 * [[Design Overview]]: details on the internal design of MonkeyCAM and how it creates shapes and G-Code programs.
+* [Current issues and enhancements](https://github.com/mikemag/MonkeyCAM/issues)
 * [[Coding Conventions]]
