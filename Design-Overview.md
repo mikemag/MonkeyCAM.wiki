@@ -1,5 +1,3 @@
-Overview of how MonkeyCAM works. Parameters, points, paths, offsetting, boolean operations, tools paths, and G-Code.
-
 # Overview
 MonkeyCAM is a [Computer Aided Machining (CAM)](https://en.wikipedia.org/wiki/Computer-aided_manufacturing) system which generates [G-Code programs](https://en.wikipedia.org/wiki/G-code) to cut materials and parts for skis and snowboards. G-Code programs describe _toolpaths_: the path through 3D space that the tip of the cutting head follows on its way to producing a finished part. Toolpaths are ultimately just a simple list of 3D coordinates. Forming these lists of coordinates accurately and quickly is the heart of MonkeyCAM, and is what this guide will describe.
 
@@ -24,9 +22,7 @@ The input to MonkeyCAM is a set of _parameters_ describing the [shape of the boa
 
 The final output consists of a [set of G-Code files](https://github.com/mikemag/MonkeyCAM/tree/master/Sample-output) on disk, plus a [HTML overview file](https://rawgit.com/mikemag/MonkeyCAM/master/Sample-output/Sample-snowboard-overview.html) which shows many of the shapes and G-Code programs graphically, in 2D.
 
-
-
-
+This guide will go into details of how the shapes are formed via basic geometry, offsetting, and boolean operations on polygons, how we turn those into G-Code, and how some of the major parts are formed and why.
 
 ***
 
