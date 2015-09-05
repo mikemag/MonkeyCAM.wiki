@@ -48,6 +48,8 @@ There are a number of research papers in the filed of [Computational Geometry](h
 
 Clipper is an open source freeware library for clipping and offsetting lines and polygons, developed by Angus Johnson. It implements a very robust offsetting algorithm which has proven to be significantly more stable than anything previously in MonkeyCAM.
 
+> It is worth spending some time looking over [Clipper's site](http://www.angusj.com/delphi/clipper.php). The examples go a long way to showing what can be done with offsetting and clipping.
+
 ## Offsetting functions
 Offsetting is accomplished via a number of helper functions in the `PathUtils` namespace:
 * `std::vector<Path> OffsetPath(const Path& path, MCFixed offset)`: given a `Path` and an offset value, offset the path and return a _collection_ of new paths. 
@@ -57,6 +59,24 @@ Offsetting is accomplished via a number of helper functions in the `PathUtils` n
 * `std::vector<Path> OffsetLines(const std::vector<Path>& paths, MCFixed offset)`: given a set of _open_ paths, and an offset, offset each path and return a set of **closed** paths. This is used to grow shapes around single lines or simple shapes like arcs. Imagine forming a container for an arc where the sides of the container are all a fixed distance from the arc. 
 
 # Clipping
+"[Clipping](https://en.wikipedia.org/wiki/Clipping_(computer_graphics))", in this context, refers to the process of finding the intersection between a _subject_ polygon and a _clip_ polygon, and then applying any one of the common boolean operations on those polygons based on the intersection regions. The Wikipedia page on [Boolean operations on polygons](https://en.wikipedia.org/wiki/Boolean_operations_on_polygons) is a great reference, and the diagrams down the side will help illustrate. 
+
+Other helpful reading about clipping:
+* [Vatti clipping algorithm](https://en.wikipedia.org/wiki/Vatti_clipping_algorithm)
+* [General clipping in computer graphics](https://en.wikipedia.org/wiki/Clipping_(computer_graphics))
+* [Constructive geometry](https://en.wikipedia.org/wiki/Compass-and-straightedge_construction): MonkeyCAM uses more primitives, but at it's core it's all constructive geometry. 
+
+## Why clipping?
+Forming the overall shape of a snowboard is easy with the primitives described in Basic Geometry above. Surely it would be easy to form all of the other necessary shapes the same way, and simply offset them when emitting toolpaths. Why not just build the core shape separately from the overall shape?
+
+1. All of the parts of a snowboard must fit together tightly and accurately. Building snowboard parts with a CNC machine is done because of the precision the device brings to the table, not just because of the automation. Building shapes that must fit together well separately is possible, but it is actually surprisingly difficult to do without having lots of subtle errors between the parts. In some cases, these errors don't matter. In other cases, the do quite a lot.
+2. A central design principle of MonkeyCAM is that it should be able to operate given a single input shape. Right now (v4.0.3) MonkeyCAM only takes a parametric description of a board. But it generates a single Overall Shape and operates on that for everything else so that in the future we can more easily integrate with other CAD programs to generate the Overall Shape. If MonkeyCAM were to generate the core shape from parameters as well, then it would require a core shape from another CAD program, too, which would be difficult for most people to do due to #1 above. 
+
+Thus, all shapes in MonkeyCAM are derived from the Overall Shape via a series of clipping, offsetting, and boolean operations. 
+
+## Forming the core shape
+Let's look closely at how the Core Shape is formed from the Overall Shape. This is coded in `const Path& BoardShape::buildCorePath(const Machine& machine)`. 
+
 
 # Deforming
 
@@ -65,4 +85,3 @@ Offsetting is accomplished via a number of helper functions in the `PathUtils` n
 * The coordinate space for boards. Where is 0, 0, 0? 
 * Need to talk about MCFixed and why.
 * Pictures to illustrate offsetting.
-
