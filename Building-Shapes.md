@@ -84,6 +84,8 @@ Let's look closely at how the Core Shape is formed from the Overall Shape. This 
 1. Offset the Overall Shape outwards by the amount the sidewalls should overhand the edge. This is done to give some alignment tolerance during layup, and is a configurable paramter.
 1. Finally, clip the larger snowboard shape from #5 with the spacer paths from #4. The enlarged snowboard shape from #5 is the subject (S) and the two spacer shapes are the clips (C). The result of the boolean operation `S not C` is a core shape where the sidecut overhangs the base of the board and the nose and tail are inset (with rounded transitions) to allow for room for the nose and tail spacers. 
 
+![Building the core shape from the overall shape.](images/BuildCoreShape.jpg)
+
 # Deforming
 
 ***
