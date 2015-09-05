@@ -74,9 +74,15 @@ Forming the overall shape of a snowboard is easy with the primitives described i
 
 Thus, all shapes in MonkeyCAM are derived from the Overall Shape via a series of clipping, offsetting, and boolean operations. 
 
-## Forming the core shape
+## Example: Forming the Core Shape
 Let's look closely at how the Core Shape is formed from the Overall Shape. This is coded in `const Path& BoardShape::buildCorePath(const Machine& machine)`. 
 
+1. Offset the overall path inward (smaller) by the spacer size. The core will have room for nose/tail spacer material at the ends, usually 2cm all the way around, just past the end of the effective edge. Shrinking the overall shape by 2cm shows us exactly what the nose and tail should look like. But the center is useless.
+1. Form two squares, one for the nose and one for the tail, which enclose just the nose and tail respectively. These squares are wider than the overall width of the nose and tail, and longer than the nose and tail. They intersect the path from #1 exactly at the ends of the effective edge.
+1. Clip the squares from #2 with the area defined by #1. The two squares are the _subject polygons_ (S) and the shrunken snowboard shape from #1 is the _clip polygon_ (C). This leaves us with two polygons, one at the nose and one at the tail, which are the result of the boolean operation `S not C`. These are the squares formed in #2 with the shrunken snowboard removed. (These actually represent what the nose and tail spacer material would really look like during construction.)
+1. Round off the inner corners of each polygon from #3. This rounds off the portions of the spacer at the ends of the effective edge, ensuring a smoother transition which is easier to cut and work with. This is _not_ done via a clipping operation (though it likely should be) though it is done with constructive geometry. See the code in `roundSpacerEnds()`. 
+1. Offset the Overall Shape outwards by the amount the sidewalls should overhand the edge. This is done to give some alignment tolerance during layup, and is a configurable paramter.
+1. Finally, clip the larger snowboard shape from #5 with the spacer paths from #4. The enlarged snowboard shape from #5 is the subject (S) and the two spacer shapes are the clips (C). The result of the boolean operation `S not C` is a core shape where the sidecut overhangs the base of the board and the nose and tail are inset (with rounded transitions) to allow for room for the nose and tail spacers. 
 
 # Deforming
 
