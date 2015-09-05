@@ -6,7 +6,7 @@
 **Modifying MonkeyCAM**
 * [[Design Overview]]
   * [[Building Shapes]]
-  * [[Coordinate systems and units]]
+  * [[Coordinates and units]]
   * [[Emitting G-Code]]
 * [[Coding Conventions]]
 
