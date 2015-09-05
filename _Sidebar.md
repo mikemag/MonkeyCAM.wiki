@@ -1,3 +1,3 @@
-** Modifying MonkeyCAM **
+**Modifying MonkeyCAM**
 
 * [[Design Overview]]
