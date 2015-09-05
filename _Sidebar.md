@@ -8,5 +8,7 @@
   * [[Building Shapes]]
   * [[Coordinates and units]]
   * [[Emitting G-Code]]
+  * [[Debugging]]
+  * [[Building]]
 * [[Coding Conventions]]
 
