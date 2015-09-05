@@ -49,6 +49,7 @@ There are a number of research papers in the filed of [Computational Geometry](h
 
 Clipper is an open source freeware library for clipping and offsetting lines and polygons, developed by Angus Johnson. It implements a very robust offsetting algorithm which has proven to be significantly more stable than anything previously in MonkeyCAM.
 
+## Offsetting functions
 Offsetting is accomplished via a number of helper functions in the `PathUtils` namespace:
 * `std::vector<Path> OffsetPath(const Path& path, MCFixed offset)`: given a `Path` and an offset value, offset the path and return a _collection_ of new paths. 
   * Imagine offsetting an hourglass shape _inwards_. If you offset it more than the width of the center you'll end up with two separate paths, one for the top and one for the bottom of the hourglass. This happens often with skis and snowboards for the inner-most toolpaths used to profile the top of the core. 
@@ -64,3 +65,5 @@ Offsetting is accomplished via a number of helper functions in the `PathUtils` n
 # Note for later
 * The coordinate space for boards. Where is 0, 0, 0? 
 * Need to talk about MCFixed and why.
+* Pictures to illustrate offsetting.
+
