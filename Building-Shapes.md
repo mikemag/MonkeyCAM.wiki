@@ -1,4 +1,3 @@
-# Creating Shapes
 Shapes are formed one of four ways within MonkeyCam:
 * **Basic geometry**: given the parameters for a line, arc, ellipse, or [Bezier curve](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) generate a path of 2D points. 
 * **Offsetting**: given an existing path, grow or shrink the path by a fixed offset.
