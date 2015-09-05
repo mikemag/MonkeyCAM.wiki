@@ -7,7 +7,7 @@ Shapes are formed one of four ways within MonkeyCam:
 
 Everything MonkeyCAM does is based on these four simple operations. 
 
-## Basic Geometry
+# Basic Geometry
 Let's say we want to generate a arc to represent the sidecut of a snowboard with an effective edge of 136cm and a radius of 10m. How do we generate the points along this arc, and where do we put them? 
 
 For now, assume that we'll start the sidecut at (0,0) and end it at (136,0). We know where the center of the board is (in this case, at x=68). There is a simple equation for finding the depth of a chord of a circle: [depth = radius - sqrt(radius^2 - (length^2 / 4))](http://www.wolframalpha.com/input/?i=1000-sqrt%281000%5E2-%28136%5E2%2F4%29%29) = 2.315 for this case, so the center point of the sidecut of the board is at (68, 2.315). Now we have three points, and we can [find the equation of a circle thru three points](https://www.youtube.com/watch?v=IGABpArcry4) (see [the `Circle` class](https://github.com/mikemag/MonkeyCAM/blob/master/util/basic-math.cpp#L68-L93)), and from there we can find the start and end angles of just the arc we need, and now you have the [`ArcPath` class](https://github.com/mikemag/MonkeyCAM/blob/master/core/arc-path.cpp#L23) which creates a `ArcPath` of 100 `Point` representing the arc of our sidecut. 
@@ -20,9 +20,47 @@ The following basic geometry paths are available:
 * `EllipsePath`: a half of an ellipse.
 * `BezierPath`: a Bezier Curve between two points, with two control points.
 
-### Bezier Curves
-[Bezier Curves](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) deserve a bit of explanation. 
+## Bezier Curves
+[Bezier Curves](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) deserve a bit of explanation. MonkeyCam uses them for a wide variety of shapes: nose and tail shapes, smoothing transitions from the sidecut to the inset nose and tail portions of the core, etc. We use simple 4-point Bezier Curves: a start and end point, and two control points. The `BezierPath` class creates the proper points, making them easy to join up with other paths. 
+
+Picking where to put control points can be interesting. Usually the Bezier needs to interface smoothly with other paths around it, and the location of the control points not only control the shape of the curve, but also the angle with which the curve hits it's start/end points. Sometimes we know that the angle has to be 0 or 90 degrees, so we can pick a control point with the same X or Y value as the end point. Other times we have to compute a vector from the start or end point at a specific angle, and use that to constrain where the control points can go. You'll see this considered when we talk about how nose and tail shapes are formed.
+
+## Special Paths
+There are a few special path types which don't build paths from basic geometry, but build new points from existing points. One is worth calling out now. (The others are very special-purpose and will be discussed with deforming.)
+
+* `MirroredPath`: a path which mirrors another path across the Y axis, and reverses it. We form our shapes with the Y axis down the center of the long axis of the board, so it's common to, say, form an `ArcPath` for one side of the board and then mirror it to get the path on the other side.
+
+## Forming a Shape
+So how do we form the overall shape of a snowboard? We build upon the primitives above. Create two `ArcPath` for each sidecut. Create two `BezierPath` for the nose and two for the tail. Ensure the start and end points all line up, then join the paths together into a single path. The joining operation is actually quite easy: create a new `Path` and call `push_back_path(const Path& path)` to add the paths in the proper order.
+
+This is a surprisingly simple process repeated many times in MonkeyCAM. See the code to form the Overall Shape for a good example (`BoardShape::buildOverallPath()`). 
+
+# Offsetting
+_Offsetting_ is the process of growing or shrinking a shape by a fixed amount. Consider a circle of radius 20. If we offset it by 2, we would have a circle at the same center, with a new radius of 22. If we offset if by -2 we would have a circle at the same center with a new radius of 18. 
+
+Offsetting is the most important operation needed when building toolpaths. Every shape we build will represent the outline of a final part. But we need to use a CNC machine, likely a CNC router, to cut these parts. Router bits have size... they're not lasers :) We must account for that size by offsetting the actual shape by the radius of the cutter before generating a toolpath.
+
+Many different kinds of cutters can be used, so the radius of each cutter is a parameter to MonkeyCAM.
+
+## Offsetting is hard
+Offsetting sounds simple, and with the example of a true circle above it is indeed very simple. Just change the radius and you're done. But what about a complex shape, like a snowboard? 
+
+There are a number of research papers in the filed of [Computational Geometry](https://en.wikipedia.org/wiki/Computational_geometry) about offsetting arbitrary polygons. This is something that seems simple on the face of it, but has a number of extremely difficult corner cases. Like many problems in computational geometry even the imprecision of floating point can have drastic effects on the outcome. A great deal of effort was originally spent in MonkeyCAM developing and researching stable offsetting algorithms, but with v4 all of that was tossed aside in favor of [Clipper](http://www.angusj.com/delphi/clipper.php).
+
+Clipper is an open source freeware library for clipping and offsetting lines and polygons, developed by Angus Johnson. It implements a very robust offsetting algorithm which has proven to be significantly more stable than anything previously in MonkeyCAM.
+
+Offsetting is accomplished via a number of helper functions in the `PathUtils` namespace:
+* `std::vector<Path> OffsetPath(const Path& path, MCFixed offset)`: given a `Path` and an offset value, offset the path and return a _collection_ of new paths. 
+  * Imagine offsetting an hourglass shape _inwards_. If you offset it more than the width of the center you'll end up with two separate paths, one for the top and one for the bottom of the hourglass. This happens often with skis and snowboards for the inner-most toolpaths used to profile the top of the core. 
+* `Path OffsetOpenPath(const Path& path, MCFixed offset)`: given an _open_ `Path` and an offset value, offset it and return a single new path. This is used for restricted cases where a path is "open" rather than "closed". A closed path is one that starts and ends at the same place, like a circle or a snowboard shape. An open path may be a line, a portion of a circle, a single arc, etc. Offsetting this yields another single open shape.
+  * There are obviously cases where an open shape could generate multiple offset paths. However, the specific uses currently in MonkeyCAM do not involve any of these shapes, thus the function returns a single Path. It will assert if this invariant is violated.
+* `std::vector<Path> OffsetLines(const std::vector<Path>& paths, MCFixed offset)`: given a set of _open_ paths, and an offset, offset each path and return a set of **closed** paths. This is used to grow shapes around single lines or simple shapes like arcs. Imagine forming a container for an arc where the sides of the container are all a fixed distance from the arc. 
+
+# Clipping
+
+# Deforming
 
 ***
 # Note for later
 * The coordinate space for boards. Where is 0, 0, 0? 
+* Need to talk about MCFixed and why.
