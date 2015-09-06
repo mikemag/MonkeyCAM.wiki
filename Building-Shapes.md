@@ -97,9 +97,3 @@ More complex deformation can be visualize as _draping_ a 2D path over a 3D surfa
 This is done with a `ProfiledPath`, and the constructor `ProfiledPath(const Path& path, const Path& profilePath)` which applies a height profile to `path` as described in `profilePath`. Both are 2D paths. The `profilePath` represents the height of the profile along the X axis by changing values in the Y axis. In essence, the height profile is drawn as if looking at it from the side. The X values of the `profilePath` must include every X value in `path`. The shape in `path` is deformed with the given profile, adding extra points where necessary to ensure that the Z values are correct everywhere. 
 
 This is used in a few places in MonkeyCAM, most notably to generate the G-Code program to apply the thickness profile to the top of the core. A full set of toolpaths are generated to move the cutter over the entirety of the core (successively smaller offsets of the overall shape), then the collection of toolpaths is deformed with a single thickness profile path. See `BoardShape::generateTopProfile()`.
-
-***
-# Note for later
-* The coordinate space for boards. Where is 0, 0, 0? 
-* Need to talk about MCFixed and why.
-* Pictures to illustrate offsetting.
