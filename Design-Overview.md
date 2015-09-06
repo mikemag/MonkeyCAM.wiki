@@ -23,11 +23,3 @@ The input to MonkeyCAM is a set of _parameters_ describing the [shape of the boa
 The final output consists of a [set of G-Code files](https://github.com/mikemag/MonkeyCAM/tree/master/Sample-output) on disk, plus a [HTML overview file](https://rawgit.com/mikemag/MonkeyCAM/master/Sample-output/Sample-snowboard-overview.html) which shows many of the shapes and G-Code programs graphically, in 2D.
 
 This guide will go into details of how the shapes are formed via basic geometry, offsetting, and boolean operations on polygons, how we turn those into G-Code, and how some of the major parts are formed and why.
-
-***
-
-# Notes for later
-* Most Paths are 2D.
-* Some Paths are just intermediate representations, and others will become actual toolpaths. The difference between a Path and a toolpath is only in it's representation: a Path is a list of X,Y,Z coordinates which a toolpath is actual G-Code.
-* Every Path should be independent of the final G-Code emitted.
-* Mixing English and Metric measurements and values. That's just how I roll. 
