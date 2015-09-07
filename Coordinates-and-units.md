@@ -7,6 +7,8 @@
 * There will be references to the "upper half" and "lower half" of the board. The upper half is the portion with positive Y and the lower half is the portion with negative Y.
 
 # English and Metric measurements
+**Internally, all units are centimeters, period.**
+
 English and metric measurements may be mixed freely when talking and writing about MonkeyCAM, but as of v4.0.3 there are restrictions on the inputs and outputs:
 
 * Board definitions (passed via `--board`) must all be in centimeters.
