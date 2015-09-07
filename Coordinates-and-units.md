@@ -6,8 +6,17 @@
 * The Y axis is always the centerline of the board. 
 * There will be references to the "upper half" and "lower half" of the board. The upper half is the portion with positive Y and the lower half is the portion with negative Y.
 
+# English and Metric measurements
+English and metric measurements may be mixed freely when talking and writing about MonkeyCAM, but as of v4.0.3 there are restrictions on the inputs and outputs:
+
+* Board definitions (passed via `--board`) must all be in centimeters.
+* Machine definitions (passed via `--machine`) must all be in inches. 
+* All G-Code outputs are in inches.
+
+Issue https://github.com/mikemag/MonkeyCAM/issues/7 tracks improving the madness and allowing all of these to be options. Why the madness? Because the original author of MonkeyCAM, https://github.com/mikemag, learned machining in English units and really relates to thicknesses of materials in inches. And of course skis and snowboard dimensions are standardized on metric, thus a bit of a mix.
+
+
+
 # TODO
 * MCFixed: why no floating point, implications on precision (or the lack thereof), stability, etc.
-* Mixing English and Metric measurements and values. That's just how I roll. We should always accept english as input and parameters where desired, but all units internally are metric. Output again should be as desired, though I think I only have English implemented right now.
 * Functions for conversion, where to use.
-
