@@ -16,7 +16,7 @@ Building:
 * `make`
 
 Make an install package:
-* `make install`
+* `make package`
   * This, however, requires a bunch of setup with certs with which to sign the binary. I'm not gonna go thru that here from memory. Next time my certs expire I'll write it all down here.
 
 # Windows
@@ -42,4 +42,4 @@ Building:
 * `mingw32-make`
 
 Make an install package:
-* `mingw32-make install`
+* `mingw32-make package`
