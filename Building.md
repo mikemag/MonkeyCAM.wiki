@@ -9,7 +9,6 @@ Setup:
 * Install the Xcode command line tools.
 * Install Mac Ports.
 * Using ports, grab cmake and boost.
-* Pull down Clipper and place it next to MonkeyCAM
 
 Building:
 * `cmake .`
@@ -34,7 +33,6 @@ Setup:
   * Github Desktop seems fine for this, you still get a command shell out of it too.
 * `git clone https://github.com/mikemag/MonkeyCAM.git`
 * Install Boost, ideally next to the MonkeyCAM directory.
-* Install Clipper, ideally next to the MonkeyCAM directory.
 
 Building:
 * cd to the MonkeyCAM dir.
