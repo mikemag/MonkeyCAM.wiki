@@ -1,4 +1,4 @@
-###Basic coding conventions for modifying MonkeyCAM:
+### Basic coding conventions for modifying MonkeyCAM:
 * Line length 80.
 * Indent 2 spaces.
 * Braces on the same line as the function, if, etc.
@@ -8,7 +8,7 @@
 
 We'll update these over time based on how things go.
 
-###Other considerations:
+### Other considerations:
 * Think hard before dragging in new libs and frameworks to depend on.
 * Compile on Mac and Windows.
 * Be efficient; MonkeyCAM is fast now and should remain that way. We should support calling it to generate paths many times a second since we may in fact do that from an app like SnoCAD-X.
